@@ -9,6 +9,8 @@
   // 第5巻からは、近似の記号を教科書 5-8 と同じ ≈ にする（第3巻までは ≒）
   // 巻の番号を式の組み方に渡す（第8巻からの組み方を、第7巻までに出さない。第42回）
   const H = (s, o) => { const v = document.querySelector('#vol'), h = M.toHTML(s, Object.assign({ vol: v ? +v.value : 0 }, o)); return v && +v.value >= 5 ? h.replace(/≒/g, '≈') : h; };
+  // 巻の名前（本だなの背表紙に出す）
+  const VOL_TITLES = { 1: 'かぞえる・はかる', 2: '数と量のことば', 3: '関数とデータ', 4: '形と向き', 5: '変化をつかむ', 6: '未来を計算する', 7: 'まとめて計算する', 8: '空間に広がる量', 9: '波と変化を読みとく' };
   const STEP_LABEL = { s1: 'ステップ1', s2: 'ステップ2', s3: 'ステップ3', trap: 'わな' };
 
   function state() {
@@ -61,6 +63,16 @@
       rb.parentNode.style.opacity = vol >= 4 ? 0.5 : ''; if (note) note.hidden = vol < 4;
     }
     const vols = volList();
+    // 本だな（第44回）：巻ごとの背表紙。えらんだ巻の色を、画面とプリントの色にする
+    document.documentElement.dataset.vol = vol;
+    $('#voltitle').textContent = `第${vol}巻『${VOL_TITLES[vol] || ''}』`;
+    $('#shelf').innerHTML = vols.map(v => `<button type="button" class="spine" data-v="${v}" aria-pressed="${v === vol}" aria-label="第${v}巻 ${VOL_TITLES[v] || ''}（わざ ${M.list(v).length}こ）"><span class="no">${v}</span><span class="tt">${VOL_TITLES[v] || ''}</span><span class="cnt">${M.list(v).length}</span></button>`).join('');
+    $('#shelf').querySelectorAll('.spine').forEach(b => b.addEventListener('click', () => {
+      const v = +b.dataset.v;
+      if (v === +$('#vol').value) return;
+      $('#vol').value = v; $('#wsearch').value = '';
+      renderCatalog(v); make();
+    }));
     $('#vtabs').innerHTML = vols.map(v => `<button type="button" class="vtab${v === vol ? ' on' : ''}" data-v="${v}">第${v}巻<span class="n">${M.list(v).length}</span></button>`).join('');
     $('#vtabs').querySelectorAll('.vtab').forEach(b => b.addEventListener('click', () => {
       const v = +b.dataset.v;
@@ -122,6 +134,7 @@
   }
   function make() {
     const st = state();
+    document.documentElement.dataset.vol = st.vol;   // プリントの色も巻の色に（第44回）
     history.replaceState(null, '', toHash(st));
     const parsed = M.parseIds(st.ids, st.vol);
     const ids = parsed.filter(id => M.waza[id]);
