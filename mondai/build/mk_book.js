@@ -22,7 +22,7 @@ function probLine(def, p, num, extra) {
   // 表・プログラム（第6巻から。第39回）：文の下に置く
   const below = (p.table ? `\\mqfig{${M.tableTeX(p.table, { box: '\\mqbox[10mm]' })}}` : '') + (p.code ? `\\mqcodeblock{${M.codeTeX(p.code)}}` : '');
   if (below) return `\\mqp{${num}}{${tx(q, { box: box(def, p.step, p) })}${extra || ''}${below}}`;
-  if (p.fig) return `\\mqpf{${num}}{${tx(q, { box: box(def, p.step, p) })}${extra || ''}}{${M.figTeX(p.fig)}}`;   // 図（第4巻から。第35回）：文の右に図
+  if (p.fig) return `\\mqpf{${num}}{${tx(q, { box: box(def, p.step, p) })}${extra || ''}}{${M.figTeX(p.fig, { vol })}}`;   // 図（第4巻から。第35回）：文の右に図
   return `\\mqp{${num}}{${tx(q, { box: box(def, p.step, p) })}${extra || ''}}`;
 }
 function probs(def, list, start, extra) {
@@ -124,6 +124,7 @@ for (const part of parts) {
       if (vol >= 4 && usedTrap.has(id) && k < 150) continue;   // 第4巻から：わなは1わざ1問（修B の要望）
       usedTrap.add(id);
       const got = M.makeStep(id, 'trap', 1, r, seen);
+      if (got.length && vol >= 8 && !fresh(got[0]) && k < 150) continue;   // 第8巻から：数で選ぶわなも、見開きと同じ問題をよける（第8巻 修B の要望）
       if (got.length) { pool.push(got[0]); t++; }
     }
     const mixed = r.shuffle(pool);
