@@ -64,7 +64,7 @@ for v in P.VOLS:
             toc.append(r"\phtocchap{%s}{%s}{%s}{%s}{%d}{%d}{%d}{%s}" % (cid, title, hook, mv, stars[0], stars[1], o[2], kind))
     names = {"こたえ": "こたえ", "記号カード": "記号カード", back[2][0]: back[2][0],
              "なぜ？の道すじ": r"\mbox{なぜ？}の道すじ", "チェック表": "できるようになったことチェック表",
-             "つぎの巻へ": "つぎの巻へ", "さくいん": "さくいん"}
+             "つぎの巻へ": "物理シリーズのおわりに" if n == 5 else "つぎの巻へ", "さくいん": "さくいん"}  # 第5巻は最後の巻（2026-12 見直し J-4）
     toc.append(r"\par\vspace{1.5mm}")
     toc.append(r"\phtocgrid{" + "".join(r"\phgi{%s}{%d}" % (names[nm], pg) for nm, pg in back) + "}")
     write("ph%d-toc.tex" % n, "\n".join(toc) + "\n")
